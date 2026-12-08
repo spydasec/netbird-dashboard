@@ -15,7 +15,7 @@ import { SkeletonSettings } from "@components/skeletons/SkeletonSettings";
 import { SmallBadge } from "@components/ui/SmallBadge";
 import { useHasChanges } from "@hooks/useHasChanges";
 import * as Tabs from "@radix-ui/react-tabs";
-import { useApiCall } from "@utils/api";
+import useFetchApi, { useApiCall } from "@utils/api";
 import { cn, validator } from "@utils/helpers";
 import {
   AlertTriangle,
@@ -34,6 +34,12 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Account, PostQuantumMode } from "@/interfaces/Account";
 import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
+import {
+  BIRDDROP_SETTINGS_URL,
+  BirdDropSettings,
+  BirdDropSettingsData,
+  useBirdDropForm,
+} from "@/modules/settings/BirdDropSettings";
 
 type Props = {
   account: Account;
@@ -71,15 +77,23 @@ const postQuantumModes = [
 
 export default function ClientSettingsTab({ account }: Readonly<Props>) {
   const { isLoading: isGroupsLoading } = useGroups();
+  const { data: birdDropSettings, isLoading: isBirdDropLoading } =
+    useFetchApi<BirdDropSettingsData>(BIRDDROP_SETTINGS_URL, true);
 
-  return isGroupsLoading ? (
+  return isGroupsLoading || isBirdDropLoading ? (
     <SkeletonSettings />
   ) : (
-    <ClientSettingsTabContent account={account} />
+    <ClientSettingsTabContent
+      account={account}
+      birdDropSettings={birdDropSettings}
+    />
   );
 }
 
-function ClientSettingsTabContent({ account }: Readonly<Props>) {
+function ClientSettingsTabContent({
+  account,
+  birdDropSettings,
+}: Readonly<Props & { birdDropSettings?: BirdDropSettingsData }>) {
   const { permission } = usePermissions();
   const { enabled: agentNetworkEnabled } = useAgentNetworkMode();
 
@@ -130,6 +144,8 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
     [peerExposeGroups],
   );
 
+  const birdDrop = useBirdDropForm(birdDropSettings);
+
   const { hasChanges, updateRef } = useHasChanges([
     autoUpdateMethod,
     autoUpdateCustomVersion,
@@ -137,6 +153,8 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
     postQuantumMode,
     peerExposeEnabled,
     peerExposeGroupNames,
+    birdDrop.enabled,
+    birdDrop.groupNames,
   ]);
 
   const handleUpdateMethodChange = (value: string) => {
@@ -165,7 +183,8 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
       !hasChanges ||
       !permission.settings.update ||
       (autoUpdateMethod === "custom" && !canSaveCustomVersion) ||
-      (peerExposeEnabled && peerExposeGroups.length === 0)
+      (peerExposeEnabled && peerExposeGroups.length === 0) ||
+      !birdDrop.isValid
     );
   }, [
     hasChanges,
@@ -174,6 +193,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
     canSaveCustomVersion,
     peerExposeEnabled,
     peerExposeGroups,
+    birdDrop.isValid,
   ]);
 
   const saveChanges = async () => {
@@ -185,8 +205,8 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
     notify({
       title: "Client Settings",
       description: `Client settings successfully updated.`,
-      promise: saveRequest
-        .put({
+      promise: Promise.all([
+        saveRequest.put({
           id: account.id,
           settings: {
             ...account.settings,
@@ -199,18 +219,21 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
             agent_network_only: agentNetworkOnly,
             peer_hostname_collision_rejected: hostnameCollisionRejected,
           },
-        })
-        .then(() => {
-          mutate("/accounts");
-          updateRef([
-            autoUpdateMethod,
-            autoUpdateCustomVersion,
-            autoUpdateAlways,
-            postQuantumMode,
-            peerExposeEnabled,
-            peerExposeGroupNames,
-          ]);
         }),
+        birdDrop.save(),
+      ]).then(() => {
+        mutate("/accounts");
+        updateRef([
+          autoUpdateMethod,
+          autoUpdateCustomVersion,
+          autoUpdateAlways,
+          postQuantumMode,
+          peerExposeEnabled,
+          peerExposeGroupNames,
+          birdDrop.enabled,
+          birdDrop.groupNames,
+        ]);
+      }),
       loadingMessage: "Updating client settings...",
     });
   };
@@ -524,6 +547,8 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               disabled={!permission.settings.update}
             />
           </div>
+
+          <BirdDropSettings form={birdDrop} />
 
           <div>
             <Label>
