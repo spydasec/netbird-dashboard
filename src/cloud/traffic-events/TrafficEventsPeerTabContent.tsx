@@ -79,8 +79,8 @@ export const TrafficEventsPeerTabContent = () => {
     }&direction=${dir}`;
 
     if (dateFrom && dateTo) {
-      url += `&start_date=${dayjs(dateFrom).format("YYYY-MM-DDTHH:mm:ss[Z]")}`;
-      url += `&end_date=${dayjs(dateTo).format("YYYY-MM-DDTHH:mm:ss[Z]")}`;
+      url += `&start_date=${encodeURIComponent(dayjs(dateFrom).toISOString())}`;
+      url += `&end_date=${encodeURIComponent(dayjs(dateTo).toISOString())}`;
     }
 
     return url;

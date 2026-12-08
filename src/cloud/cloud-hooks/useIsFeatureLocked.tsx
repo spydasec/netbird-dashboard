@@ -34,6 +34,7 @@ export const PlanFeatureAvailability = {
  */
 const OPEN_SOURCE_FEATURES: Array<keyof typeof PlanFeatures> = [
   "POSTURE_CHECKS",
+  "TRAFFIC_EVENTS",
 ];
 
 /**

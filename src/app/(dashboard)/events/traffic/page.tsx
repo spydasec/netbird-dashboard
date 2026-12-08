@@ -27,6 +27,7 @@ export default function NetworkTrafficPage() {
   const { ref: headingRef, portalTarget } =
     usePortalElement<HTMLHeadingElement>();
   const isTrafficEventsLocked = useIsFeatureLocked("TRAFFIC_EVENTS");
+  const isEventStreamingLocked = useIsFeatureLocked("EVENT_STREAMING");
 
   const isEnabled = !!account?.settings?.extra?.network_traffic_logs_enabled;
 
@@ -69,7 +70,7 @@ export default function NetworkTrafficPage() {
           />
         </div>
         <LockedFeatureOverlay feature={"TRAFFIC_EVENTS"}>
-          <EventStreamingCard />
+          {!isEventStreamingLocked && <EventStreamingCard />}
           <PeersProvider>
             <ServerPaginationProvider
               key={linkedSearch}
