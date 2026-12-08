@@ -4,7 +4,7 @@ import { ScrollArea } from "@components/ScrollArea";
 import { SmallBadge } from "@components/ui/SmallBadge";
 import { cn } from "@utils/helpers";
 import { isNetBirdCloud } from "@utils/netbird";
-import { CloudIcon } from "lucide-react";
+import { CloudIcon, SquareTerminalIcon } from "lucide-react";
 import * as React from "react";
 import AccessControlIcon from "@/assets/icons/AccessControlIcon";
 import ActivityIcon from "@/assets/icons/ActivityIcon";
@@ -47,6 +47,7 @@ import {
 } from "@/modules/navigation/sections";
 import { useNavSections } from "@/modules/navigation/useNavSections";
 import { NetworkNavigation } from "@/modules/networks/misc/NetworkNavigation";
+import { useCanWatchSSHSessions } from "@/modules/ssh-sessions/useCanWatchSSHSessions";
 
 type Props = {
   fullWidth?: boolean;
@@ -304,6 +305,7 @@ export default function Navigation({
 
 const NetworkingItems = () => {
   const { permission } = usePermissions();
+  const canWatchSSHSessions = useCanWatchSSHSessions();
   const { enabled: cloudFederationEnabled } = useCloudFederationEnabled();
   return (
     <>
@@ -426,6 +428,13 @@ const NetworkingItems = () => {
         href={"/events/traffic"}
         exactPathMatch={true}
         visible={permission.events.read}
+      />
+      <SidebarItem
+        icon={<SquareTerminalIcon size={16} />}
+        label="SSH Sessions"
+        href={"/events/ssh"}
+        exactPathMatch={true}
+        visible={canWatchSSHSessions}
       />
     </>
   );

@@ -40,6 +40,12 @@ import {
   BirdDropSettingsData,
   useBirdDropForm,
 } from "@/modules/settings/BirdDropSettings";
+import { GroupSettingData } from "@/modules/settings/GroupSettingSection";
+import {
+  SSHRecordingSettings,
+  useSSHRecordingForm,
+} from "@/modules/settings/SSHRecordingSettings";
+import { SSH_RECORDING_SETTINGS_URL } from "@/modules/ssh-sessions/SSHSession";
 
 type Props = {
   account: Account;
@@ -79,13 +85,16 @@ export default function ClientSettingsTab({ account }: Readonly<Props>) {
   const { isLoading: isGroupsLoading } = useGroups();
   const { data: birdDropSettings, isLoading: isBirdDropLoading } =
     useFetchApi<BirdDropSettingsData>(BIRDDROP_SETTINGS_URL, true);
+  const { data: sshRecordingSettings, isLoading: isSSHRecordingLoading } =
+    useFetchApi<GroupSettingData>(SSH_RECORDING_SETTINGS_URL, true);
 
-  return isGroupsLoading || isBirdDropLoading ? (
+  return isGroupsLoading || isBirdDropLoading || isSSHRecordingLoading ? (
     <SkeletonSettings />
   ) : (
     <ClientSettingsTabContent
       account={account}
       birdDropSettings={birdDropSettings}
+      sshRecordingSettings={sshRecordingSettings}
     />
   );
 }
@@ -93,7 +102,13 @@ export default function ClientSettingsTab({ account }: Readonly<Props>) {
 function ClientSettingsTabContent({
   account,
   birdDropSettings,
-}: Readonly<Props & { birdDropSettings?: BirdDropSettingsData }>) {
+  sshRecordingSettings,
+}: Readonly<
+  Props & {
+    birdDropSettings?: BirdDropSettingsData;
+    sshRecordingSettings?: GroupSettingData;
+  }
+>) {
   const { permission } = usePermissions();
   const { enabled: agentNetworkEnabled } = useAgentNetworkMode();
 
@@ -145,6 +160,7 @@ function ClientSettingsTabContent({
   );
 
   const birdDrop = useBirdDropForm(birdDropSettings);
+  const sshRecording = useSSHRecordingForm(sshRecordingSettings);
 
   const { hasChanges, updateRef } = useHasChanges([
     autoUpdateMethod,
@@ -155,6 +171,8 @@ function ClientSettingsTabContent({
     peerExposeGroupNames,
     birdDrop.enabled,
     birdDrop.groupNames,
+    sshRecording.enabled,
+    sshRecording.groupNames,
   ]);
 
   const handleUpdateMethodChange = (value: string) => {
@@ -184,7 +202,8 @@ function ClientSettingsTabContent({
       !permission.settings.update ||
       (autoUpdateMethod === "custom" && !canSaveCustomVersion) ||
       (peerExposeEnabled && peerExposeGroups.length === 0) ||
-      !birdDrop.isValid
+      !birdDrop.isValid ||
+      !sshRecording.isValid
     );
   }, [
     hasChanges,
@@ -194,6 +213,7 @@ function ClientSettingsTabContent({
     peerExposeEnabled,
     peerExposeGroups,
     birdDrop.isValid,
+    sshRecording.isValid,
   ]);
 
   const saveChanges = async () => {
@@ -221,6 +241,7 @@ function ClientSettingsTabContent({
           },
         }),
         birdDrop.save(),
+        sshRecording.save(),
       ]).then(() => {
         mutate("/accounts");
         updateRef([
@@ -232,6 +253,8 @@ function ClientSettingsTabContent({
           peerExposeGroupNames,
           birdDrop.enabled,
           birdDrop.groupNames,
+          sshRecording.enabled,
+          sshRecording.groupNames,
         ]);
       }),
       loadingMessage: "Updating client settings...",
@@ -549,6 +572,8 @@ function ClientSettingsTabContent({
           </div>
 
           <BirdDropSettings form={birdDrop} />
+
+          <SSHRecordingSettings form={sshRecording} />
 
           <div>
             <Label>
