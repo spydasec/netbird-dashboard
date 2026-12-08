@@ -54,6 +54,7 @@ jobs:
           echo "release=$(date +%Y%m%d%H%M%S)" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             echo "version=development" >> "$GITHUB_OUTPUT"
+            echo "app_version=development" >> "$GITHUB_OUTPUT"
             echo "push=false" >> "$GITHUB_OUTPUT"
             echo "latest=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -64,6 +65,9 @@ jobs:
             exit 1
           fi
           echo "version=$tag" >> "$GITHUB_OUTPUT"
+          # The app reports the upstream version (v2.97.0), like the netbird binaries;
+          # the tag, release and images keep the -N.
+          echo "app_version=${tag%-*}" >> "$GITHUB_OUTPUT"
           # Image tags drop the leading v, like the netbird images (2.97.0-1).
           echo "image_tag=${tag#v}" >> "$GITHUB_OUTPUT"
           echo "push=true" >> "$GITHUB_OUTPUT"
@@ -118,7 +122,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          NEXT_PUBLIC_DASHBOARD_VERSION: ${{ steps.version.outputs.version }}
+          NEXT_PUBLIC_DASHBOARD_VERSION: ${{ steps.version.outputs.app_version }}
           # Peers are compared with this fork's client releases, not upstream's.
           NEXT_PUBLIC_NETBIRD_RELEASES_REPO: ${{ github.repository_owner }}/netbird
 
