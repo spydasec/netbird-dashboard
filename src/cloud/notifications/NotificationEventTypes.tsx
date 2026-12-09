@@ -6,6 +6,7 @@ import FancyToggleSwitch from "@components/FancyToggleSwitch";
 import TeamIcon from "@/assets/icons/TeamIcon";
 import IntegrationIcon from "@/assets/icons/IntegrationIcon";
 import { NotificationEventType } from "@/interfaces/NotificationChannel";
+import { useNotifications } from "@/cloud/notifications/NotificationProvider";
 
 type EventTypeMeta = {
   key: NotificationEventType;
@@ -99,11 +100,15 @@ type Props = {
 };
 
 export const NotificationEventTypes = ({ event_types, onToggle, disabled }: Props) => {
+  const { types: supported } = useNotifications();
   return (
     <>
       {GROUPS.map((group) => {
         const config = GROUP_CONFIG[group];
-        const types = EVENT_TYPE_METADATA.filter((t) => t.group === group);
+        const types = EVENT_TYPE_METADATA.filter(
+          (t) => t.group === group && (!supported || t.key in supported),
+        );
+        if (types.length === 0) return null;
         return (
           <div key={group} className={"flex flex-col gap-2 relative w-full"}>
             <Label>

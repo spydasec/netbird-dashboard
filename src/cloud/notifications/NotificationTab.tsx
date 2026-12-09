@@ -15,7 +15,6 @@ import NotificationProvider, {
   useNotifications,
 } from "@/cloud/notifications/NotificationProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { useIsLicensed } from "@/hooks/useIsLicensed";
 import useUrlTab from "@/hooks/useUrlTab";
 import {
   NOTIFICATION_CHANNELS_DOCS_LINK,
@@ -82,7 +81,6 @@ const NotificationsOverview = ({
 
 export const NotificationTab = () => {
   const { permission } = usePermissions();
-  const { isLicensed } = useIsLicensed();
   const [channel, setChannel] = useUrlTab(
     [
       NotificationChannelType.Email,
@@ -93,7 +91,7 @@ export const NotificationTab = () => {
     "channel",
   );
 
-  const canView = permission?.settings?.read && isLicensed;
+  const canView = permission?.settings?.read;
   if (!canView) return;
 
   return (
@@ -151,9 +149,8 @@ const NotificationSlackChannelPage = () => {
 
 export const NotificationsTabTrigger = () => {
   const { permission } = usePermissions();
-  const { isLicensed } = useIsLicensed();
 
-  const canView = permission?.settings?.read && isLicensed;
+  const canView = permission?.settings?.read;
   if (!canView) return;
 
   return (
