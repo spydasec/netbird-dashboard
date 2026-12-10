@@ -433,7 +433,6 @@ const NetworkingItems = () => {
         icon={<SquareTerminalIcon size={16} />}
         label="SSH Sessions"
         href={"/events/ssh"}
-        exactPathMatch={true}
         visible={canWatchSSHSessions}
       />
     </>

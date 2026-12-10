@@ -20,6 +20,7 @@ import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { cn } from "@utils/helpers";
 import dayjs from "dayjs";
 import { SquareTerminalIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import React, { useCallback, useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
 import { useServerPagination } from "@/contexts/ServerPaginationProvider";
@@ -28,7 +29,6 @@ import {
   SSHSession,
   SSHSessionStatus,
 } from "@/modules/ssh-sessions/SSHSession";
-import SSHSessionPlayerModal from "@/modules/ssh-sessions/SSHSessionPlayerModal";
 
 const statusStyle: Record<SSHSessionStatus, { label: string; dot: string }> = {
   recording: { label: "Recording", dot: "bg-red-500 animate-pulse" },
@@ -153,7 +153,7 @@ export default function SSHSessionsTable({ headingTarget }: Readonly<Props>) {
     hasActiveFilters,
     ...paginationProps
   } = useServerPagination<SSHSession[]>();
-  const [playing, setPlaying] = useState<SSHSession>();
+  const router = useRouter();
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const statusOptions = useMemo<RadioOption<string | undefined>[]>(
@@ -224,10 +224,6 @@ export default function SSHSessionsTable({ headingTarget }: Readonly<Props>) {
 
   return (
     <>
-      <SSHSessionPlayerModal
-        session={playing}
-        onClose={() => setPlaying(undefined)}
-      />
       <DataTable
         {...paginationProps}
         data={sessions}
@@ -240,7 +236,9 @@ export default function SSHSessionsTable({ headingTarget }: Readonly<Props>) {
         setSorting={setSorting}
         columns={columns}
         initialFilters={initialFilters}
-        onRowClick={(row) => setPlaying(row.original)}
+        onRowClick={(row) =>
+          router.push(`/events/ssh/session?id=${row.original.id}`)
+        }
         aboveTable={(table) => (
           <TableFilterChips table={table} filters={filterDefs} />
         )}

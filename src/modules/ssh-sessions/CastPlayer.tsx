@@ -19,7 +19,7 @@ export default function CastPlayer({ cast, liveUrl }: Readonly<Props>) {
       containerRef.current,
       {
         terminalFontSize: "small",
-        fit: "width",
+        fit: "both",
         theme: "tango",
         autoPlay: !!liveUrl,
       },
@@ -41,8 +41,9 @@ export default function CastPlayer({ cast, liveUrl }: Readonly<Props>) {
       )}
       <div
         ref={containerRef}
+        // fit "both" scales the terminal into this box, so it always fits on screen.
         className={
-          "rounded-md border border-nb-gray-900 overflow-hidden bg-nb-gray-920"
+          "h-[calc(100vh-260px)] min-h-[320px] rounded-md border border-nb-gray-900 overflow-hidden bg-nb-gray-920"
         }
       />
     </div>
