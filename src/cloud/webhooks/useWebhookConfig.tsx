@@ -61,11 +61,13 @@ export function useWebhookConfig({
 
   const urlError = useMemo(() => {
     if (url === "") return "";
+    // The server returns a masked URL (https://host/****); sent back unchanged, it keeps the stored one.
+    if (isEditing && url === initialUrl) return "";
     if (!validator.isValidUrl(url)) {
       return "Please enter a valid url, e.g., https://api.example.com/webhook";
     }
     return "";
-  }, [url]);
+  }, [url, isEditing, initialUrl]);
 
   const authHeaderConflict = useMemo(() => {
     return (

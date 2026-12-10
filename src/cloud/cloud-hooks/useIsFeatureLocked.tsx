@@ -33,6 +33,7 @@ export const PlanFeatureAvailability = {
  * every self-hosted deployment regardless of license.
  */
 const OPEN_SOURCE_FEATURES: Array<keyof typeof PlanFeatures> = [
+  "DEVICE_APPROVALS",
   "POSTURE_CHECKS",
   "TRAFFIC_EVENTS",
 ];
