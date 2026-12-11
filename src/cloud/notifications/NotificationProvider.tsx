@@ -27,6 +27,12 @@ const DEFAULT_SLACK_CHANNEL: Omit<NotificationChannel, "id"> = {
   event_types: [...ALL_NOTIFICATION_EVENT_TYPES],
 };
 
+const DEFAULT_DISCORD_CHANNEL: Omit<NotificationChannel, "id"> = {
+  type: NotificationChannelType.Discord,
+  enabled: false,
+  event_types: [...ALL_NOTIFICATION_EVENT_TYPES],
+};
+
 type NotificationContextType = {
   types: NotificationEventTypeMap | undefined;
   isTypesLoading: boolean;
@@ -91,6 +97,9 @@ export default function NotificationProvider({ children }: Props) {
         break;
       case NotificationChannelType.Slack:
         channel = { ...DEFAULT_SLACK_CHANNEL };
+        break;
+      case NotificationChannelType.Discord:
+        channel = { ...DEFAULT_DISCORD_CHANNEL };
         break;
       case NotificationChannelType.Webhook:
         channel = { ...DEFAULT_WEBHOOK_CHANNEL };

@@ -8,6 +8,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { ExternalLinkIcon, MessageSquareDot } from "lucide-react";
 import React from "react";
 import { NotificationEmailChannel } from "@/cloud/notifications/channels/NotificationEmailChannel";
+import { NotificationDiscordChannel } from "@/cloud/notifications/channels/NotificationDiscordChannel";
 import { NotificationSlackChannel } from "@/cloud/notifications/channels/NotificationSlackChannel";
 import { NotificationWebhookChannel } from "@/cloud/notifications/channels/NotificationWebhookChannel";
 import { NotificationChannelListItem } from "@/cloud/notifications/NotificationChannelListItem";
@@ -33,6 +34,7 @@ const NotificationsOverview = ({
   const emailChannel = getFirstChannelByType(NotificationChannelType.Email);
   const webhookChannel = getFirstChannelByType(NotificationChannelType.Webhook);
   const slackChannel = getFirstChannelByType(NotificationChannelType.Slack);
+  const discordChannel = getFirstChannelByType(NotificationChannelType.Discord);
 
   return (
     <div className={"p-default py-6 max-w-2xl"}>
@@ -74,6 +76,12 @@ const NotificationsOverview = ({
           onClick={() => onSelectChannel(NotificationChannelType.Slack)}
           disabled={!canUpdate && !slackChannel}
         />
+        <NotificationChannelListItem
+          type={NotificationChannelType.Discord}
+          channel={discordChannel}
+          onClick={() => onSelectChannel(NotificationChannelType.Discord)}
+          disabled={!canUpdate && !discordChannel}
+        />
       </Card>
     </div>
   );
@@ -86,6 +94,7 @@ export const NotificationTab = () => {
       NotificationChannelType.Email,
       NotificationChannelType.Webhook,
       NotificationChannelType.Slack,
+      NotificationChannelType.Discord,
     ],
     "",
     "channel",
@@ -123,6 +132,8 @@ const NotificationTabContent = ({
     return <NotificationWebhookChannelPage />;
   if (channel === NotificationChannelType.Slack)
     return <NotificationSlackChannelPage />;
+  if (channel === NotificationChannelType.Discord)
+    return <NotificationDiscordChannelPage />;
   return <NotificationsOverview onSelectChannel={onSelectChannel} />;
 };
 
@@ -165,4 +176,11 @@ export const NotificationsTabTrigger = () => {
       />
     </VerticalTabs.Trigger>
   );
+};
+
+const NotificationDiscordChannelPage = () => {
+  const { getFirstChannelByType } = useNotifications();
+  const channel = getFirstChannelByType(NotificationChannelType.Discord);
+  if (!channel) return null;
+  return <NotificationDiscordChannel channel={channel} />;
 };

@@ -8,6 +8,7 @@ import {
   NotificationEmailChannel,
 } from "@/interfaces/NotificationChannel";
 import { useNotifications } from "@/cloud/notifications/NotificationProvider";
+import DiscordIcon from "@/assets/icons/DiscordIcon";
 import SlackIcon from "@/assets/icons/SlackIcon";
 
 type NotificationChannelListItemProps = {
@@ -24,6 +25,7 @@ const channelMeta: Record<
   [NotificationChannelType.Email]: { name: "Email", icon: <MailIcon size={16} /> },
   [NotificationChannelType.Webhook]: { name: "Webhook", icon: <GlobeIcon size={16} /> },
   [NotificationChannelType.Slack]: { name: "Slack", icon: <SlackIcon size={16} /> },
+  [NotificationChannelType.Discord]: { name: "Discord", icon: <DiscordIcon size={16} /> },
 };
 
 const getChannelDescription = (

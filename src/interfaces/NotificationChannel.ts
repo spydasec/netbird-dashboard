@@ -2,6 +2,7 @@ export enum NotificationChannelType {
   Email = "email",
   Webhook = "webhook",
   Slack = "slack",
+  Discord = "discord",
 }
 
 export interface NotificationChannel {
