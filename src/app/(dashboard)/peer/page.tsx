@@ -34,6 +34,7 @@ import {
   NetworkIcon,
   PencilIcon,
   RadioTowerIcon,
+  Router,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -56,7 +57,11 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 import RoutesProvider from "@/contexts/RoutesProvider";
 import { useHasChanges } from "@/hooks/useHasChanges";
 import type { Group } from "@/interfaces/Group";
-import { type Peer, peerMacAddresses } from "@/interfaces/Peer";
+import {
+  type Peer,
+  peerLocalAddresses,
+  peerMacAddresses,
+} from "@/interfaces/Peer";
 import type { User } from "@/interfaces/User";
 import PageContainer from "@/layouts/PageContainer";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
@@ -697,6 +702,24 @@ function PeerInformationCard({ peer }: Readonly<{ peer: Peer }>) {
                 </>
               }
               value={peer.serial_number}
+            />
+          )}
+
+          {peerLocalAddresses(peer).length > 0 && (
+            <Card.ListItem
+              copy
+              copyText={"Local IP Address"}
+              label={
+                <>
+                  <Router size={16} className={"shrink-0"} />
+                  Local IP Address
+                </>
+              }
+              className={
+                peerLocalAddresses(peer).length > 1 ? "items-start" : ""
+              }
+              value={peerLocalAddresses(peer)[0]}
+              extraText={peerLocalAddresses(peer).slice(1)}
             />
           )}
 

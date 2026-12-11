@@ -55,6 +55,26 @@ export function peerMacAddresses(peer: Peer): string[] {
   );
 }
 
+// peerLocalAddresses returns the addresses of a peer's own network interfaces,
+// such as its LAN IP, without its NetBird addresses, loopback and link-local.
+export function peerLocalAddresses(peer: Peer): string[] {
+  if (!peer.network_addresses) return [];
+  const overlay = new Set([peer.ip, peer.ipv6].filter(Boolean));
+  const skip = (ip: string) =>
+    overlay.has(ip) ||
+    ip.startsWith("127.") ||
+    ip.startsWith("169.254.") ||
+    ip === "::1" ||
+    ip.toLowerCase().startsWith("fe80:");
+  return Array.from(
+    new Set(
+      peer.network_addresses
+        .map((address) => address.net_ip)
+        .filter((cidr) => !!cidr && !skip(cidr.split("/")[0])),
+    ),
+  );
+}
+
 export interface PeerLocalFlags {
   block_inbound: boolean;
   block_lan_access: boolean;
