@@ -3,12 +3,17 @@ export enum NotificationChannelType {
   Webhook = "webhook",
   Slack = "slack",
   Discord = "discord",
+  Teams = "teams",
+  Telegram = "telegram",
 }
 
 export interface NotificationChannel {
   id?: string;
   type?: NotificationChannelType;
-  target?: NotificationEmailChannel | NotificationWebhookChannel;
+  target?:
+    | NotificationEmailChannel
+    | NotificationWebhookChannel
+    | NotificationTelegramChannel;
   enabled: boolean;
   event_types: NotificationEventType[];
 }
@@ -20,6 +25,11 @@ export interface NotificationEmailChannel {
 export interface NotificationWebhookChannel {
   url: string;
   headers?: { [key: string]: string };
+}
+
+export interface NotificationTelegramChannel {
+  bot_token: string;
+  chat_id: string;
 }
 
 export interface NotificationEventTypeMap {

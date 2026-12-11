@@ -10,6 +10,8 @@ import React from "react";
 import { NotificationEmailChannel } from "@/cloud/notifications/channels/NotificationEmailChannel";
 import { NotificationDiscordChannel } from "@/cloud/notifications/channels/NotificationDiscordChannel";
 import { NotificationSlackChannel } from "@/cloud/notifications/channels/NotificationSlackChannel";
+import { NotificationTeamsChannel } from "@/cloud/notifications/channels/NotificationTeamsChannel";
+import { NotificationTelegramChannel } from "@/cloud/notifications/channels/NotificationTelegramChannel";
 import { NotificationWebhookChannel } from "@/cloud/notifications/channels/NotificationWebhookChannel";
 import { NotificationChannelListItem } from "@/cloud/notifications/NotificationChannelListItem";
 import NotificationProvider, {
@@ -35,6 +37,8 @@ const NotificationsOverview = ({
   const webhookChannel = getFirstChannelByType(NotificationChannelType.Webhook);
   const slackChannel = getFirstChannelByType(NotificationChannelType.Slack);
   const discordChannel = getFirstChannelByType(NotificationChannelType.Discord);
+  const teamsChannel = getFirstChannelByType(NotificationChannelType.Teams);
+  const telegramChannel = getFirstChannelByType(NotificationChannelType.Telegram);
 
   return (
     <div className={"p-default py-6 max-w-2xl"}>
@@ -82,6 +86,18 @@ const NotificationsOverview = ({
           onClick={() => onSelectChannel(NotificationChannelType.Discord)}
           disabled={!canUpdate && !discordChannel}
         />
+        <NotificationChannelListItem
+          type={NotificationChannelType.Teams}
+          channel={teamsChannel}
+          onClick={() => onSelectChannel(NotificationChannelType.Teams)}
+          disabled={!canUpdate && !teamsChannel}
+        />
+        <NotificationChannelListItem
+          type={NotificationChannelType.Telegram}
+          channel={telegramChannel}
+          onClick={() => onSelectChannel(NotificationChannelType.Telegram)}
+          disabled={!canUpdate && !telegramChannel}
+        />
       </Card>
     </div>
   );
@@ -95,6 +111,8 @@ export const NotificationTab = () => {
       NotificationChannelType.Webhook,
       NotificationChannelType.Slack,
       NotificationChannelType.Discord,
+      NotificationChannelType.Teams,
+      NotificationChannelType.Telegram,
     ],
     "",
     "channel",
@@ -134,6 +152,10 @@ const NotificationTabContent = ({
     return <NotificationSlackChannelPage />;
   if (channel === NotificationChannelType.Discord)
     return <NotificationDiscordChannelPage />;
+  if (channel === NotificationChannelType.Teams)
+    return <NotificationTeamsChannelPage />;
+  if (channel === NotificationChannelType.Telegram)
+    return <NotificationTelegramChannelPage />;
   return <NotificationsOverview onSelectChannel={onSelectChannel} />;
 };
 
@@ -183,4 +205,18 @@ const NotificationDiscordChannelPage = () => {
   const channel = getFirstChannelByType(NotificationChannelType.Discord);
   if (!channel) return null;
   return <NotificationDiscordChannel channel={channel} />;
+};
+
+const NotificationTeamsChannelPage = () => {
+  const { getFirstChannelByType } = useNotifications();
+  const channel = getFirstChannelByType(NotificationChannelType.Teams);
+  if (!channel) return null;
+  return <NotificationTeamsChannel channel={channel} />;
+};
+
+const NotificationTelegramChannelPage = () => {
+  const { getFirstChannelByType } = useNotifications();
+  const channel = getFirstChannelByType(NotificationChannelType.Telegram);
+  if (!channel) return null;
+  return <NotificationTelegramChannel channel={channel} />;
 };

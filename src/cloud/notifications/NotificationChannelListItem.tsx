@@ -10,6 +10,8 @@ import {
 import { useNotifications } from "@/cloud/notifications/NotificationProvider";
 import DiscordIcon from "@/assets/icons/DiscordIcon";
 import SlackIcon from "@/assets/icons/SlackIcon";
+import TeamsIcon from "@/assets/icons/TeamsIcon";
+import TelegramIcon from "@/assets/icons/TelegramIcon";
 
 type NotificationChannelListItemProps = {
   type: NotificationChannelType;
@@ -26,6 +28,8 @@ const channelMeta: Record<
   [NotificationChannelType.Webhook]: { name: "Webhook", icon: <GlobeIcon size={16} /> },
   [NotificationChannelType.Slack]: { name: "Slack", icon: <SlackIcon size={16} /> },
   [NotificationChannelType.Discord]: { name: "Discord", icon: <DiscordIcon size={16} /> },
+  [NotificationChannelType.Teams]: { name: "Microsoft Teams", icon: <TeamsIcon size={16} /> },
+  [NotificationChannelType.Telegram]: { name: "Telegram", icon: <TelegramIcon size={16} /> },
 };
 
 const getChannelDescription = (

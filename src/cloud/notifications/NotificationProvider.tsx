@@ -33,6 +33,18 @@ const DEFAULT_DISCORD_CHANNEL: Omit<NotificationChannel, "id"> = {
   event_types: [...ALL_NOTIFICATION_EVENT_TYPES],
 };
 
+const DEFAULT_TEAMS_CHANNEL: Omit<NotificationChannel, "id"> = {
+  type: NotificationChannelType.Teams,
+  enabled: false,
+  event_types: [...ALL_NOTIFICATION_EVENT_TYPES],
+};
+
+const DEFAULT_TELEGRAM_CHANNEL: Omit<NotificationChannel, "id"> = {
+  type: NotificationChannelType.Telegram,
+  enabled: false,
+  event_types: [...ALL_NOTIFICATION_EVENT_TYPES],
+};
+
 type NotificationContextType = {
   types: NotificationEventTypeMap | undefined;
   isTypesLoading: boolean;
@@ -100,6 +112,12 @@ export default function NotificationProvider({ children }: Props) {
         break;
       case NotificationChannelType.Discord:
         channel = { ...DEFAULT_DISCORD_CHANNEL };
+        break;
+      case NotificationChannelType.Teams:
+        channel = { ...DEFAULT_TEAMS_CHANNEL };
+        break;
+      case NotificationChannelType.Telegram:
+        channel = { ...DEFAULT_TELEGRAM_CHANNEL };
         break;
       case NotificationChannelType.Webhook:
         channel = { ...DEFAULT_WEBHOOK_CHANNEL };
