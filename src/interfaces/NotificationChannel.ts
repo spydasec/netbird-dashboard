@@ -5,6 +5,11 @@ export enum NotificationChannelType {
   Discord = "discord",
   Teams = "teams",
   Telegram = "telegram",
+  Ntfy = "ntfy",
+  Gotify = "gotify",
+  GoogleChat = "google_chat",
+  Mattermost = "mattermost",
+  RocketChat = "rocketchat",
 }
 
 export interface NotificationChannel {
@@ -13,7 +18,8 @@ export interface NotificationChannel {
   target?:
     | NotificationEmailChannel
     | NotificationWebhookChannel
-    | NotificationTelegramChannel;
+    | NotificationTelegramChannel
+    | NotificationTokenUrlChannel;
   enabled: boolean;
   event_types: NotificationEventType[];
 }
@@ -30,6 +36,11 @@ export interface NotificationWebhookChannel {
 export interface NotificationTelegramChannel {
   bot_token: string;
   chat_id: string;
+}
+
+export interface NotificationTokenUrlChannel {
+  url: string;
+  token?: string;
 }
 
 export interface NotificationEventTypeMap {

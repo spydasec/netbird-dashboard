@@ -122,6 +122,12 @@ export default function NotificationProvider({ children }: Props) {
       case NotificationChannelType.Webhook:
         channel = { ...DEFAULT_WEBHOOK_CHANNEL };
         break;
+      default:
+        channel = {
+          type,
+          enabled: false,
+          event_types: [...ALL_NOTIFICATION_EVENT_TYPES],
+        };
     }
     return createChannel(channel);
   };

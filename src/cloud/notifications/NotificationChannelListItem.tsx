@@ -12,6 +12,7 @@ import DiscordIcon from "@/assets/icons/DiscordIcon";
 import SlackIcon from "@/assets/icons/SlackIcon";
 import TeamsIcon from "@/assets/icons/TeamsIcon";
 import TelegramIcon from "@/assets/icons/TelegramIcon";
+import { URL_CHANNELS } from "@/cloud/notifications/channels/urlChannels";
 
 type NotificationChannelListItemProps = {
   type: NotificationChannelType;
@@ -20,16 +21,19 @@ type NotificationChannelListItemProps = {
   disabled?: boolean;
 };
 
-const channelMeta: Record<
-  NotificationChannelType,
-  { name: string; icon: React.ReactNode }
-> = {
+const channelMeta: Record<string, { name: string; icon: React.ReactNode }> = {
   [NotificationChannelType.Email]: { name: "Email", icon: <MailIcon size={16} /> },
   [NotificationChannelType.Webhook]: { name: "Webhook", icon: <GlobeIcon size={16} /> },
   [NotificationChannelType.Slack]: { name: "Slack", icon: <SlackIcon size={16} /> },
   [NotificationChannelType.Discord]: { name: "Discord", icon: <DiscordIcon size={16} /> },
   [NotificationChannelType.Teams]: { name: "Microsoft Teams", icon: <TeamsIcon size={16} /> },
   [NotificationChannelType.Telegram]: { name: "Telegram", icon: <TelegramIcon size={16} /> },
+  ...Object.fromEntries(
+    Object.values(URL_CHANNELS).map(({ type, name, Icon }) => [
+      type,
+      { name, icon: <Icon size={16} /> },
+    ]),
+  ),
 };
 
 const getChannelDescription = (

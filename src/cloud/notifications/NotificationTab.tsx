@@ -12,7 +12,9 @@ import { NotificationDiscordChannel } from "@/cloud/notifications/channels/Notif
 import { NotificationSlackChannel } from "@/cloud/notifications/channels/NotificationSlackChannel";
 import { NotificationTeamsChannel } from "@/cloud/notifications/channels/NotificationTeamsChannel";
 import { NotificationTelegramChannel } from "@/cloud/notifications/channels/NotificationTelegramChannel";
+import { NotificationUrlChannel } from "@/cloud/notifications/channels/NotificationUrlChannel";
 import { NotificationWebhookChannel } from "@/cloud/notifications/channels/NotificationWebhookChannel";
+import { URL_CHANNELS } from "@/cloud/notifications/channels/urlChannels";
 import { NotificationChannelListItem } from "@/cloud/notifications/NotificationChannelListItem";
 import NotificationProvider, {
   useNotifications,
@@ -98,6 +100,18 @@ const NotificationsOverview = ({
           onClick={() => onSelectChannel(NotificationChannelType.Telegram)}
           disabled={!canUpdate && !telegramChannel}
         />
+        {Object.values(URL_CHANNELS).map(({ type }) => {
+          const channel = getFirstChannelByType(type);
+          return (
+            <NotificationChannelListItem
+              key={type}
+              type={type}
+              channel={channel}
+              onClick={() => onSelectChannel(type)}
+              disabled={!canUpdate && !channel}
+            />
+          );
+        })}
       </Card>
     </div>
   );
@@ -113,6 +127,7 @@ export const NotificationTab = () => {
       NotificationChannelType.Discord,
       NotificationChannelType.Teams,
       NotificationChannelType.Telegram,
+      ...Object.values(URL_CHANNELS).map(({ type }) => type),
     ],
     "",
     "channel",
@@ -156,6 +171,8 @@ const NotificationTabContent = ({
     return <NotificationTeamsChannelPage />;
   if (channel === NotificationChannelType.Telegram)
     return <NotificationTelegramChannelPage />;
+  if (URL_CHANNELS[channel])
+    return <NotificationUrlChannelPage type={channel} />;
   return <NotificationsOverview onSelectChannel={onSelectChannel} />;
 };
 
@@ -219,4 +236,12 @@ const NotificationTelegramChannelPage = () => {
   const channel = getFirstChannelByType(NotificationChannelType.Telegram);
   if (!channel) return null;
   return <NotificationTelegramChannel channel={channel} />;
+};
+
+const NotificationUrlChannelPage = ({ type }: { type: string }) => {
+  const { getFirstChannelByType } = useNotifications();
+  const config = URL_CHANNELS[type];
+  const channel = getFirstChannelByType(config.type);
+  if (!channel) return null;
+  return <NotificationUrlChannel channel={channel} config={config} />;
 };
