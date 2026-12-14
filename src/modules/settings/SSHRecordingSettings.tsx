@@ -21,8 +21,7 @@ export const SSHRecordingSettings = ({ form }: { form: GroupSettingForm }) => (
       <>
         Record SSH sessions on peers in the chosen groups. Peers stream each
         session&apos;s terminal output, never keystrokes, to the management
-        server, and refuse sessions they cannot record. Watch recordings under
-        SSH Sessions.
+        server.
       </>
     }
     toggleLabel={"Record SSH sessions"}

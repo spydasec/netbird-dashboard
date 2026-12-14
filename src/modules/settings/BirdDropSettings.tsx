@@ -23,11 +23,13 @@ export const BirdDropSettings = ({ form }: { form: GroupSettingForm }) => (
     help={
       <>
         Let peers send each other files, folders and clipboard text without
-        creating a policy. Each peer must still opt in with{" "}
+        creating a policy. Each peer must still opt in, either with{" "}
         <span className={"font-mono text-nb-gray-100 dark:text-white"}>
           netbird up --allow-birddrop
-        </span>
-        . When off, BirdDrop is refused on every peer, even one that opted in.
+        </span>{" "}
+        or under Settings &gt; Bird Drop &gt; Enable Bird Drop in the NetBird
+        app. When off, BirdDrop is refused on every peer, even one that opted
+        in.
       </>
     }
     toggleLabel={"Enable BirdDrop"}
