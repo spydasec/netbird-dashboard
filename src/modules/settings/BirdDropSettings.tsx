@@ -32,11 +32,11 @@ export const BirdDropSettings = ({ form }: { form: GroupSettingForm }) => (
     }
     toggleLabel={"Enable BirdDrop"}
     toggleHelp={
-      "When enabled, peers in the allowed groups can reach each other on the BirdDrop port."
+      "When enabled, peers can reach each other on the BirdDrop ports only within the same allowed group."
     }
     groupsLabel={"Allowed peer groups"}
     groupsHelp={
-      "Peers in these groups can use BirdDrop with each other. At least one group is required."
+      "Each group is separate: peers send only to peers in the same group. At least one group is required."
     }
     testId={"birddrop"}
   />
