@@ -26,6 +26,7 @@ export function usePeerView() {
     cloudRoles,
     cloudAccess,
     isDataReady,
+    exitNodes,
   } = useControlCenterData();
   const agentNetwork = useAgentNetworkOverlay();
 
@@ -100,6 +101,7 @@ export function usePeerView() {
         networks,
         cloudRoles,
         cloudAccess,
+        exitNodes,
       );
     });
 

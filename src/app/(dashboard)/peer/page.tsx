@@ -16,8 +16,10 @@ import { PageNotFound } from "@components/ui/PageNotFound";
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import TextWithTooltip from "@components/ui/TextWithTooltip";
 import useRedirect from "@hooks/useRedirect";
+import { IconDirectionSign } from "@tabler/icons-react";
 import useFetchApi from "@utils/api";
 import { singularize } from "@utils/helpers";
+import { isExitNodesEnabled } from "@utils/netbird";
 import dayjs from "dayjs";
 import { isEmpty } from "lodash";
 import {
@@ -67,6 +69,8 @@ import PageContainer from "@/layouts/PageContainer";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import { AccessiblePeersSection } from "@/modules/peer/AccessiblePeersSection";
 import { PeerNetworkRoutesSection } from "@/modules/peer/PeerNetworkRoutesSection";
+import { PeerExitNodeSection } from "@/modules/exit-nodes/PeerExitNodeSection";
+import { useExitNodePermissions } from "@/modules/exit-nodes/useExitNodePermissions";
 import { PeerRemoteJobsSection } from "@/modules/peer/PeerRemoteJobsSection";
 import ReverseProxiesProvider, {
   flattenReverseProxies,
@@ -357,6 +361,15 @@ const PeerOverviewTabs = () => {
   const { permission } = usePermissions();
   const { reverseProxies, isLoading: isServicesLoading } = useReverseProxies();
   const { tab, setTab } = usePeerSettings();
+  const exitNodePermission = useExitNodePermissions();
+  // With exit nodes enabled, Network Routes moves behind the Exit Node tab.
+  const exitNodesEnabled = isExitNodesEnabled();
+  const networkRoutesTab = permission.routes.read && (
+    <TabsTrigger value={"network-routes"}>
+      <NetworkIcon size={16} />
+      Network Routes
+    </TabsTrigger>
+  );
 
   const flatTargets = useMemo(
     () => flattenReverseProxies({ reverseProxies, peer }),
@@ -376,10 +389,12 @@ const PeerOverviewTabs = () => {
           Overview
         </TabsTrigger>
 
-        {permission.routes.read && (
-          <TabsTrigger value={"network-routes"}>
-            <NetworkIcon size={16} />
-            Network Routes
+        {!exitNodesEnabled && networkRoutesTab}
+
+        {peer?.id && exitNodePermission?.read && (
+          <TabsTrigger value={"exit-node"}>
+            <IconDirectionSign size={16} />
+            Exit Node
           </TabsTrigger>
         )}
 
@@ -408,15 +423,17 @@ const PeerOverviewTabs = () => {
         )}
 
         {permission.events.read && <TrafficEventsPeerTabTrigger />}
+
+        {exitNodesEnabled && networkRoutesTab}
       </TabsList>
 
       <TabsContent value={"overview"} className={"pb-8"}>
         <PeerOverviewTabContent />
       </TabsContent>
 
-      {permission.routes.read && (
-        <TabsContent value={"network-routes"} className={"pb-8"}>
-          <PeerNetworkRoutesSection peer={peer} />
+      {peer?.id && exitNodePermission?.read && (
+        <TabsContent value={"exit-node"} className={"pb-8"}>
+          <PeerExitNodeSection peer={peer} />
         </TabsContent>
       )}
 
@@ -449,6 +466,12 @@ const PeerOverviewTabs = () => {
       {permission.events.read && (
         <TabsContent value={"traffic-events"} className={"pb-8"}>
           <TrafficEventsPeerTabContent />
+        </TabsContent>
+      )}
+
+      {permission.routes.read && (
+        <TabsContent value={"network-routes"} className={"pb-8"}>
+          <PeerNetworkRoutesSection peer={peer} />
         </TabsContent>
       )}
     </Tabs>

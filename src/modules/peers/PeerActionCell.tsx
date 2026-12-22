@@ -20,13 +20,16 @@ import {
   TimerResetIcon,
   Trash2,
 } from "lucide-react";
+import { isExitNodesEnabled } from "@utils/netbird";
 import { useRouter } from "next/navigation";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import { useBypass, useBypassedPeers } from "@/cloud/edr/useBypass";
 import { usePeer } from "@/contexts/PeerProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { ExitNodeDropdownButton } from "@/modules/exit-node/ExitNodeDropdownButton";
+import PeerExitNodeModal from "@/modules/exit-nodes/PeerExitNodeModal";
+import { PeerExitNodeMenuItem } from "@/modules/exit-nodes/PeerExitNodeMenuItem";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 import { isSSHSupportedOnOS } from "@/modules/remote-access/osSupport";
 import { RDPButton } from "@/modules/remote-access/rdp/RDPButton";
@@ -36,6 +39,7 @@ import InlineLink from "@components/InlineLink";
 import { useDialog } from "@/contexts/DialogProvider";
 
 export default function PeerActionCell() {
+  const [exitNodeModal, setExitNodeModal] = useState(false);
   const { peer, deletePeer, update, toggleSSH, setSSHInstructionsModal } =
     usePeer();
   const router = useRouter();
@@ -193,7 +197,12 @@ export default function PeerActionCell() {
             e.preventDefault();
           }}
         >
-          <Button variant={"secondary"} className={"!px-3 dark:border"} border={0}>
+          <Button
+            variant={"secondary"}
+            className={"!px-3 dark:border"}
+            border={0}
+            data-testid={"peer-actions"}
+          >
             <MoreVertical size={16} className={"shrink-0"} />
           </Button>
         </DropdownMenuTrigger>
@@ -303,7 +312,14 @@ export default function PeerActionCell() {
             </DropdownMenuItem>
           )}
 
-          <ExitNodeDropdownButton peer={peer} />
+          {isExitNodesEnabled() ? (
+            <PeerExitNodeMenuItem
+              peer={peer}
+              onSelect={() => setExitNodeModal(true)}
+            />
+          ) : (
+            <ExitNodeDropdownButton peer={peer} />
+          )}
 
           <DropdownMenuSeparator />
 
@@ -319,6 +335,13 @@ export default function PeerActionCell() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {isExitNodesEnabled() && (
+        <PeerExitNodeModal
+          peerId={peer.id}
+          open={exitNodeModal}
+          onClose={() => setExitNodeModal(false)}
+        />
+      )}
     </div>
   );
 }

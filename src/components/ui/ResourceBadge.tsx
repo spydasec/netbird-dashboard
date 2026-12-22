@@ -1,8 +1,10 @@
 import Badge from "@components/Badge";
 import TruncatedText from "@components/ui/TruncatedText";
+import { IconDirectionSign } from "@tabler/icons-react";
 import { cn } from "@utils/helpers";
 import { GlobeIcon, NetworkIcon, WorkflowIcon, XIcon, CloudIcon } from "lucide-react";
 import * as React from "react";
+import { ExitNode } from "@/interfaces/ExitNode";
 import { NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
@@ -13,6 +15,7 @@ type Props = {
   resource?: NetworkResource;
   peer?: Peer;
   cloudRole?: CloudRole;
+  exitNode?: Pick<ExitNode, "id" | "name">;
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   showX?: boolean;
   children?: React.ReactNode;
@@ -23,15 +26,22 @@ export default function ResourceBadge({
   resource,
   peer,
   cloudRole,
+  exitNode,
   showX = false,
   children,
   className,
 }: Readonly<Props>) {
-  if (!resource && !peer && !cloudRole) return;
+  if (!resource && !peer && !cloudRole && !exitNode) return;
 
   const isPeer = !!peer;
   const isCloudRole = !!cloudRole;
-  const key = resource ? resource.id || resource?.name : peer ? peer?.id || peer?.name : cloudRole?.id || cloudRole?.name;
+  const key = exitNode
+    ? exitNode.id
+    : resource
+      ? resource.id || resource?.name
+      : peer
+        ? peer?.id || peer?.name
+        : cloudRole?.id || cloudRole?.name;
 
   return (
     <Badge
@@ -49,7 +59,12 @@ export default function ResourceBadge({
         onClick?.(e);
       }}
     >
-      {isPeer ? (
+      {exitNode ? (
+        <>
+          <IconDirectionSign size={12} className={"shrink-0"} />
+          <TruncatedText text={exitNode.name} maxChars={20} />
+        </>
+      ) : isPeer ? (
         <>
           <PeerOperatingSystemIcon os={peer?.os} />
           <TruncatedText text={peer?.name || ""} maxChars={20} />

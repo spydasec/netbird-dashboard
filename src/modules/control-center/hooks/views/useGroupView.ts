@@ -26,6 +26,7 @@ export function useGroupView() {
     cloudRoles,
     cloudAccess,
     isDataReady,
+    exitNodes,
   } = useControlCenterData();
   const agentNetwork = useAgentNetworkOverlay();
 
@@ -126,7 +127,6 @@ export function useGroupView() {
             data: { group: withFreshGroupCounts(destination, groups) },
             position: { x: 0, y: 0 },
           });
-
         } else {
           allNodes.forEach((n) => {
             if (n.id === destinationNodeId) {
@@ -153,6 +153,7 @@ export function useGroupView() {
         networks,
         cloudRoles,
         cloudAccess,
+        exitNodes,
       );
     });
 

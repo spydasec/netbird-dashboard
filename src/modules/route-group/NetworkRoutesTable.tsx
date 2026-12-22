@@ -23,6 +23,7 @@ import {
 import GetStartedTest from "@components/ui/GetStartedTest";
 import NoResults from "@components/ui/NoResults";
 import { ColumnDef, SortingState } from "@tanstack/react-table";
+import { isExitNodesEnabled } from "@utils/netbird";
 import { cloneDeep } from "lodash";
 import { ExternalLinkIcon, PlusCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -153,6 +154,10 @@ export default function NetworkRoutesTable({
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
   const path = usePathname();
+  // With exit nodes enabled, they are set up on the Exit Nodes page instead.
+  const addExitNodeButton = !isExitNodesEnabled() && (
+    <AddExitNodeButton distributionGroups={distributionGroups} />
+  );
 
   // Default sorting state of the table
   const [sorting, setSorting] = useLocalStorage<SortingState>(
@@ -239,6 +244,8 @@ export default function NetworkRoutesTable({
         distributionGroups={distributionGroups}
       />
       <DataTable
+        id={isGroupPage ? "group-network-routes" : "network-routes"}
+        showColumnSettings
         headingTarget={headingTarget}
         isLoading={isLoading}
         text={"Network Routes"}
@@ -292,7 +299,7 @@ export default function NetworkRoutesTable({
               }
             >
               <div className={"gap-x-4 flex items-center justify-center mt-4"}>
-                <AddExitNodeButton distributionGroups={distributionGroups} />
+                {addExitNodeButton}
                 <Button
                   variant={"primary"}
                   className={""}
@@ -324,7 +331,7 @@ export default function NetworkRoutesTable({
               }
               button={
                 <div className={"gap-x-4 flex items-center justify-center"}>
-                  <AddExitNodeButton distributionGroups={distributionGroups} />
+                  {addExitNodeButton}
                   <Button
                     variant={"primary"}
                     className={""}
@@ -358,7 +365,7 @@ export default function NetworkRoutesTable({
           <>
             {routes && routes?.length > 0 && (
               <div className={"gap-x-4 ml-auto flex"}>
-                <AddExitNodeButton distributionGroups={distributionGroups} />
+                {addExitNodeButton}
                 <Button
                   variant={"primary"}
                   className={""}

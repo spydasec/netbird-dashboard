@@ -22,6 +22,7 @@ export function useUserView() {
     cloudRoles,
     cloudAccess,
     isDataReady,
+    exitNodes,
   } = useControlCenterData();
   const agentNetwork = useAgentNetworkOverlay();
 
@@ -143,6 +144,7 @@ export function useUserView() {
         networks,
         cloudRoles,
         cloudAccess,
+        exitNodes,
       );
     });
 
