@@ -26,6 +26,8 @@ interface Config {
   // agentNetworkEnabled: the regular UI plus the Agent Network menu item (Beta).
   agentNetworkOnly: boolean;
   agentNetworkEnabled: boolean;
+  // exitNodesEnabled: the Exit Nodes page, ahead of upstream turning it on.
+  exitNodesEnabled: boolean;
   // Empty disables the assistant; there is no separate flag.
   assistantApiOrigin: string;
   hubspotPortalId?: string;
@@ -97,6 +99,7 @@ const loadConfig = (): Config => {
     cloud: configJson?.cloud === "true",
     agentNetworkOnly: configJson?.agentNetworkOnly === "true",
     agentNetworkEnabled: configJson?.agentNetworkEnabled === "true",
+    exitNodesEnabled: configJson?.exitNodesEnabled === "true",
     assistantApiOrigin: (configJson?.assistantApiOrigin || "").replace(
       /\/+$/,
       "",

@@ -137,7 +137,8 @@ export const isAgentNetworkEnabled = () => {
 
 // EXIT_NODES_ENABLED turns on the Exit Nodes page and the exit node flows
 // built on the /exit-nodes API. Off, exit nodes are 0.0.0.0/0 network routes,
-// as before. Storybook turns it on (see .storybook/main.ts).
+// as before. Storybook turns it on (see .storybook/main.ts). A deployment can
+// also turn it on with NETBIRD_EXIT_NODES_ENABLED=true.
 export const EXIT_NODES_ENABLED = false;
 
 // testExitNodesOverride lets e2e tests turn exit nodes on or off against the
@@ -157,7 +158,7 @@ export const testExitNodesOverride = (): "on" | "off" | undefined => {
 export const isExitNodesEnabled = () => {
   const override = testExitNodesOverride();
   if (override) return override === "on";
-  return EXIT_NODES_ENABLED;
+  return EXIT_NODES_ENABLED || config.exitNodesEnabled;
 };
 
 export const isAuth0 = () => {
